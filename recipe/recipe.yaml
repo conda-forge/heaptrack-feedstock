@@ -43,8 +43,27 @@ requirements:
       - elfutils
 
 tests:
+  - package_contents:
+      strict: true
+      bin:
+        - heaptrack
+        - heaptrack_print
+      lib:
+        - heaptrack/libheaptrack_preload.so
+        - heaptrack/libheaptrack_inject.so
+      files:
+        - lib/heaptrack/libexec/heaptrack_env
+        - lib/heaptrack/libexec/heaptrack_interpret
+      include:
+        - heaptrack_api.h
   - script:
       - heaptrack_print --help
+      # Profile a real process end to end: preload, interpret, then analyse the trace
+      - heaptrack --record-only -o trace ls
+      - heaptrack_print trace.zst | grep "total memory leaked"
+    requirements:
+      run:
+        - coreutils
 
 about:
   license: GPL-2.0-or-later
